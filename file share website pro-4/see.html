@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>See Files</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="firebase.js"></script>
+    <style>
+        nav {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 15px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            backdrop-filter: blur(10px);
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        nav a:hover {
+            color: lightblue;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: white;
+        }
+        th, td {
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: rgba(255,255,255,0.1);
+        }
+        a {
+            color: lightblue;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+<section>
+    <!-- Navigation -->
+    <nav>
+        <a href="about.html">Home</a>
+        <a href="upload.html">Upload Files</a>
+        <a href="see.html">See Files</a>
+        <a href="history.html">History</a>
+        <a href="login.html">Logout</a>
+    </nav>
+
+    <div class="login-box" style="height: auto; padding: 20px; margin-top: 80px; width: 80%;">
+        <h2>Uploaded Files</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>File Name</th>
+                    <th>Uploader</th>
+                    <th>Date</th>
+                    <th>Download</th>
+                </tr>
+            </thead>
+            <tbody id="filesTable"></tbody>
+        </table>
+    </div>
+</section>
+
+<script type="module">
+    import { db } from './firebase.js';
+    import { collection, getDocs } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const filesTable = document.getElementById('filesTable');
+
+    async function loadFiles() {
+        const snap = await getDocs(collection(db, "files"));
+        filesTable.innerHTML = "";
+        snap.forEach(doc => {
+            const file = doc.data();
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${file.name}</td>
+                <td>${file.uploader}</td>
+                <td>${new Date(file.date).toLocaleString()}</td>
+                <td><a href="${file.url}" target="_blank" download>Download</a></td>
+            `;
+            filesTable.appendChild(row);
+        });
+    }
+    loadFiles();
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - File Share</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Navigation bar styling */
+        nav {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 15px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            backdrop-filter: blur(10px);
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        nav a:hover {
+            color: lightblue;
+        }
+        .content {
+            margin-top: 80px;
+            padding: 20px;
+            color: white;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<section>
+    <!-- Navigation bar -->
+    <nav>
+        <a href="about.html">Home</a>
+        <a href="upload.html">Upload Files</a>
+        <a href="see.html">See Files</a>
+        <a href="history.html">History</a>
+        <a href="login.html">Logout</a>
+    </nav>
+
+    <!-- Main content -->
+    <div class="login-box" style="height: auto; padding: 20px;">
+        <div class="content">
+            <h2>Welcome to College File Share</h2>
+            <p>This website allows you to easily upload, share, and download files within your college network without needing Gmail or passwords.</p>
+            <p><strong>Features:</strong></p>
+            <ul style="text-align: left; display: inline-block; color: white;">
+                <li>Register and Login with a simple username</li>
+                <li>Upload files directly from your device</li>
+                <li>See all shared files instantly</li>
+                <li>View and manage your uploaded files in History</li>
+            </ul>
+            <p>Use the navigation bar above to start sharing files!</p>
+        </div>
+    </div>
+</section>
+</body>
+</html>

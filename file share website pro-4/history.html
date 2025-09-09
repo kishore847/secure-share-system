@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Upload History</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="firebase.js"></script>
+    <style>
+        nav {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 15px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            backdrop-filter: blur(10px);
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        nav a:hover {
+            color: lightblue;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: white;
+        }
+        th, td {
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: rgba(255,255,255,0.1);
+        }
+        button {
+            padding: 5px 10px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .delete-btn {
+            background: red;
+            color: white;
+        }
+        .update-btn {
+            background: orange;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<section>
+    <!-- Navigation -->
+    <nav>
+        <a href="about.html">Home</a>
+        <a href="upload.html">Upload Files</a>
+        <a href="see.html">See Files</a>
+        <a href="history.html">History</a>
+        <a href="login.html">Logout</a>
+    </nav>
+
+    <div class="login-box" style="height: auto; padding: 20px; margin-top: 80px; width: 80%;">
+        <h2>My Upload History</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>File Name</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="historyTable"></tbody>
+        </table>
+    </div>
+</section>
+
+<script type="module">
+    import { db, storage } from './firebase.js';
+    import { collection, getDocs, query, where, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { ref, deleteObject, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js";
+
+    const historyTable = document.getElementById('historyTable');
+    const username = localStorage.getItem("username");
+
+    if (!username) {
+        alert("Please login first.");
+        window.location.href = "login.html";
+    }
+
+    async function loadHistory() {
+        const q = query(collection(db, "files"), where("uploader", "==", username));
+        const snap = await getDocs(q);
+        historyTable.innerHTML = "";
+        snap.forEach((docSnap) => {
+            const file = docSnap.data();
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${file.name}</td>
+                <td>${new Date(file.date).toLocaleString()}</td>
+                <td>
+                    <button class="delete-btn" data-id="${docSnap.id}" data-name="${file.name}">Delete</button>
+                    <button class="update-btn" data-id="${docSnap.id}" data-name="${file.name}">Update</button>
+                </td>
+            `;
+            historyTable.appendChild(row);
+        });
+    }
+
+    historyTable.addEventListener('click', async (e) => {
+        if (e.target.classList.contains('delete-btn')) {
+            const id = e.target.dataset.id;
+            const name = e.target.dataset.name;
+            if (!confirm("Delete this file?")) return;
+
+            await deleteObject(ref(storage, "uploads/" + name));
+            await deleteDoc(doc(db, "files", id));
+            loadHistory();
+        }
+
+        if (e.target.classList.contains('update-btn')) {
+            const id = e.target.dataset.id;
+            const oldName = e.target.dataset.name;
+            const newFile = await selectFile();
+            if (!newFile) return;
+
+            const fileRef = ref(storage, "uploads/" + newFile.name);
+            await uploadBytes(fileRef, newFile);
+            const url = await getDownloadURL(fileRef);
+
+            await updateDoc(doc(db, "files", id), {
+                name: newFile.name,
+                url: url,
+                date: new Date().toISOString()
+            });
+
+            await deleteObject(ref(storage, "uploads/" + oldName));
+
+            loadHistory();
+        }
+    });
+
+    function selectFile() {
+        return new Promise((resolve) => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.onchange = () => resolve(input.files[0]);
+            input.click();
+        });
+    }
+
+    loadHistory();
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload File</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="firebase.js"></script>
+    <style>
+        nav {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 15px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            backdrop-filter: blur(10px);
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        nav a:hover {
+            color: lightblue;
+        }
+        .upload-container {
+            text-align: center;
+            width: 100%;
+        }
+        .drop-zone {
+            border: 2px dashed white;
+            border-radius: 10px;
+            padding: 30px;
+            color: white;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .drop-zone.dragover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        .file-input {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<section>
+    <!-- Navigation -->
+    <nav>
+        <a href="about.html">Home</a>
+        <a href="upload.html">Upload Files</a>
+        <a href="see.html">See Files</a>
+        <a href="history.html">History</a>
+        <a href="login.html">Logout</a>
+    </nav>
+
+    <div class="login-box" style="height: auto; padding: 20px; margin-top: 80px;">
+        <h2>Upload File</h2>
+        <div class="upload-container">
+            <input type="file" id="fileInput" class="file-input">
+            <button id="chooseBtn">Choose File</button>
+            <div id="dropZone" class="drop-zone">Drag & Drop file here</div>
+            <button id="uploadBtn" style="margin-top: 20px;">Upload</button>
+        </div>
+    </div>
+</section>
+
+<script type="module">
+    import { db, storage } from './firebase.js';
+    import { collection, addDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js";
+
+    const fileInput = document.getElementById('fileInput');
+    const chooseBtn = document.getElementById('chooseBtn');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const dropZone = document.getElementById('dropZone');
+
+    let selectedFile = null;
+
+    chooseBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => selectedFile = fileInput.files[0]);
+
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        selectedFile = e.dataTransfer.files[0];
+    });
+
+    uploadBtn.addEventListener('click', async () => {
+        if (!selectedFile) {
+            alert("Please select a file first.");
+            return;
+        }
+
+        const username = localStorage.getItem("username") || "Anonymous";
+        const fileRef = ref(storage, "uploads/" + selectedFile.name);
+
+        await uploadBytes(fileRef, selectedFile);
+        const url = await getDownloadURL(fileRef);
+
+        await addDoc(collection(db, "files"), {
+            name: selectedFile.name,
+            url: url,
+            uploader: username,
+            date: new Date().toISOString()
+        });
+
+        alert("File uploaded successfully!");
+        selectedFile = null;
+        fileInput.value = "";
+    });
+</script>
+</body>
+</html>
